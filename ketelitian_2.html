@@ -1,0 +1,722 @@
+<!DOCTYPE html>
+<html lang="id" oncontextmenu="return false" onselectstart="return false">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>TES KETELITIAN SERI 2 - Persona Research & Consulting</title>
+    <style>
+        :root {
+            --navy-dark: #07162c;
+            --navy: #0b2340;
+            --blue: #1e40af;
+            --blue-light: #eff6ff;
+            --gold: #d4a017;
+            --gold-light: #fef9c3;
+            --gray-bg: #f8fafc;
+            --gray-border: #cbd5e1;
+            --text-main: #1e293b;
+            --success: #16a34a;
+            --success-light: #dcfce7;
+            --danger: #dc2626;
+            --danger-light: #fee2e2;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #e2e8f0; color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; padding: 15px 10px; -webkit-user-select: none; user-select: none; }
+        .container { width: 100%; max-width: 900px; background: #fff; border-top: 8px solid var(--navy); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); display: flex; flex-direction: column; overflow: hidden; }
+        
+        header { background: var(--navy-dark); color: #fff; padding: 15px; text-align: center; border-bottom: 4px solid var(--gold); }
+        .brand-sub { font-size: 11px; color: var(--gold); text-transform: uppercase; font-weight: 600; letter-spacing: 1px; }
+        h1 { font-size: 18px; font-weight: 700; margin-top: 3px; }
+
+        .page-box { padding: 30px 15px; text-align: center; flex-grow: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .input-group { margin-bottom: 20px; text-align: left; width: 100%; max-width: 400px; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+        input[type="text"] { width: 100%; padding: 12px; border: 2px solid var(--gray-border); border-radius: 8px; font-size: 15px; text-align: center; outline: none; }
+        
+        .btn { background: var(--navy); color: #fff; border: none; padding: 12px 30px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; }
+        .btn:hover { background: var(--blue); }
+        .btn-danger { background: var(--danger); }
+        .btn-danger:hover { background: #b91c1c; }
+        
+        .instructions { text-align: left; max-width: 600px; background: var(--gray-bg); padding: 15px; border-radius: 8px; border-left: 4px solid var(--gold); margin-bottom: 20px; font-size: 13px; line-height: 1.6; }
+
+        .info-bar { background: var(--gray-bg); padding: 12px 15px; border-bottom: 1px solid var(--gray-border); display: flex; justify-content: space-between; align-items: center; font-weight: 700; }
+        .timer-box { font-size: 18px; color: var(--danger); font-family: monospace; background: var(--danger-light); padding: 4px 10px; border-radius: 6px; border: 1px solid rgba(220,38,38,0.2); }
+
+        .workspace { display: flex; flex-direction: column; gap: 15px; padding: 15px; flex-grow: 1; }
+
+        /* KOTAK SOAL UTAMA */
+        .question-box { border: 1px solid var(--gray-border); border-radius: 10px; padding: 20px; background: #fff; display: flex; flex-direction: column; }
+        .q-header { display: flex; justify-content: space-between; margin-bottom: 12px; font-size: 12px; font-weight: 600; color: #64748b; border-bottom: 1px dashed var(--gray-border); padding-bottom: 6px; }
+        
+        /* Area Stimulus & Pilihan Jawaban Menyatu */
+        .q-body { display: flex; flex-direction: column; align-items: center; justify-content: center; width: 100%; margin-bottom: 15px; }
+        
+        .q-stimulus { font-size: 32px; font-weight: 800; font-family: 'Courier New', Courier, monospace; letter-spacing: 2px; text-align: center; word-break: break-all; margin: 5px 0; background: var(--blue-light); padding: 15px; border-radius: 8px; color: var(--navy); border: 1px solid rgba(30,64,175,0.15); width: 100%; max-width: 650px; line-height: 1.4; }
+        .q-stimulus.symbols { font-size: 36px; letter-spacing: 6px; }
+        
+        .matrix-table { border-collapse: collapse; margin: 10px 0; }
+        .matrix-table td { border: 2px solid var(--navy); padding: 8px 14px; font-family: 'Courier New', Courier, monospace; font-size: 20px; font-weight: 700; text-align: center; background: #fff; }
+        
+        .data-check-box { width: 100%; max-width: 600px; background: #fff; border: 1px solid var(--gray-border); border-radius: 8px; font-size: 13px; overflow: hidden; margin: 10px 0; }
+        .data-check-row { display: grid; grid-template-columns: 120px 1fr 1fr; border-bottom: 1px solid var(--gray-border); }
+        .data-check-row:last-child { border-bottom: none; }
+        .data-check-cell { padding: 10px; display: flex; align-items: center; word-break: break-all; }
+        .data-check-cell.head { background: var(--navy); color: #fff; font-weight: 700; justify-content: center; font-size: 11px; text-transform: uppercase; }
+        .data-check-cell.label { background: var(--gray-bg); font-weight: 600; border-right: 1px solid var(--gray-border); color: var(--navy); }
+        .data-check-cell.val { font-family: 'Courier New', Courier, monospace; font-size: 22px; font-weight: 800; }
+        .data-check-cell.val:nth-child(2) { border-right: 1px dashed var(--gray-border); background: #fafafa; }
+
+        /* FONT JAWABAN LEBIH KECIL */
+        .options-container { width: 100%; max-width: 450px; display: flex; flex-direction: column; gap: 10px; margin-top: 15px; }
+        .option-btn { background: #fff; border: 2px solid var(--navy); border-radius: 8px; padding: 10px 16px; font-size: 15px; font-weight: 700; text-align: left; cursor: pointer; display: flex; align-items: center; box-shadow: 0 3px 0 var(--gray-border); width: 100%; }
+        .option-btn:hover { background: var(--blue-light); border-color: var(--blue); }
+        .option-prefix { background: var(--navy); color: #fff; width: 26px; height: 26px; border-radius: 5px; display: flex; align-items: center; justify-content: center; margin-right: 12px; font-size: 12px; flex-shrink: 0; }
+        .option-text { flex-grow: 1; }
+
+        .control-panel { display: flex; justify-content: space-between; align-items: center; margin-top: 15px; border-top: 1px solid var(--gray-border); padding-top: 12px; gap: 10px; }
+        .btn-nav { background: #64748b; padding: 8px 16px; font-size: 13px; }
+        .btn-nav:hover { background: #475569; }
+
+        /* PANEL NAVIGASI */
+        .nav-panel { background: var(--gray-bg); border: 1px solid var(--gray-border); border-radius: 10px; padding: 10px; display: flex; flex-direction: column; }
+        .nav-panel h3 { font-size: 12px; margin-bottom: 6px; color: var(--navy); text-align: center; text-transform: uppercase; border-bottom: 2px solid var(--gray-border); padding-bottom: 4px; }
+        .grid-nav { display: grid; grid-template-columns: repeat(20, 1fr); gap: 4px; max-height: 120px; overflow-y: auto; padding-right: 4px; }
+        @media(max-width: 800px) { .grid-nav { grid-template-columns: repeat(10, 1fr); } }
+        @media(max-width: 450px) { .grid-nav { grid-template-columns: repeat(5, 1fr); } }
+        .grid-item { width: 100%; aspect-ratio: 1; border: 1px solid var(--gray-border); background: #e2e8f0; font-size: 10px; font-weight: 700; display: flex; align-items: center; justify-content: center; border-radius: 4px; cursor: pointer; }
+        .grid-item.active { background: var(--gold); color: #fff; border-color: #b45309; }
+        .grid-item.answered { background: var(--success); color: #fff; border-color: #15803d; }
+        
+        .nav-legends { display: flex; justify-content: center; gap: 12px; font-size: 10px; margin-top: 6px; padding-top: 6px; border-top: 1px solid var(--gray-border); font-weight: 600; }
+        .leg-item { padding: 1px 6px; border-radius: 4px; }
+
+        /* HASIL */
+        .results-box { padding: 20px 10px; display: none; }
+        .dashboard-grid { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px; }
+        @media(min-width: 768px) { .dashboard-grid { grid-template-columns: 280px 1fr; } }
+        
+        .score-circle-card { background: var(--navy-dark); color: #fff; border-radius: 12px; padding: 20px; text-align: center; display: flex; flex-direction: column; align-items: center; justify-content: center; border-bottom: 5px solid var(--gold); }
+        .circle-container { position: relative; width: 130px; height: 130px; margin: 10px 0; }
+        .circle-canvas { transform: rotate(-90deg); width: 130px; height: 130px; }
+        .circle-text { position: absolute; top: 0; left: 0; width: 100%; height: 100%; display: flex; flex-direction: column; align-items: center; justify-content: center; }
+        .circle-score { font-size: 36px; font-weight: 900; color: var(--gold); }
+        .badge-kategori { background: var(--gold); color: var(--navy-dark); padding: 4px 12px; border-radius: 20px; font-size: 12px; font-weight: 800; text-transform: uppercase; margin-top: 8px; }
+
+        .metrics-summary { background: var(--gray-bg); border: 1px solid var(--gray-border); border-radius: 12px; padding: 15px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; }
+        .metric-card { background: #fff; border: 1px solid var(--gray-border); border-radius: 8px; padding: 10px; text-align: center; }
+        .metric-card.full { grid-column: span 3; text-align: left; padding: 12px; }
+        .metric-card b { display: block; font-size: 10px; color: #64748b; text-transform: uppercase; margin-bottom: 2px; }
+        .metric-val { font-size: 20px; font-weight: 800; color: var(--navy); }
+
+        .progress-bar-container { background: #e2e8f0; height: 10px; border-radius: 5px; width: 100%; margin-top: 5px; overflow: hidden; }
+        .progress-bar-fill { background: var(--success); height: 100%; width: 0%; }
+
+        .charts-row { display: grid; grid-template-columns: 1fr; gap: 15px; margin-bottom: 20px; }
+        @media(min-width: 768px) { .charts-row { grid-template-columns: 1fr 1fr; } }
+        .chart-container-box { background: #fff; border: 1px solid var(--gray-border); border-radius: 12px; padding: 15px; text-align: center; }
+        .chart-container-box h4 { font-size: 13px; color: var(--navy); margin-bottom: 12px; text-transform: uppercase; border-bottom: 1px dashed var(--gray-border); padding-bottom: 4px; }
+        .canvas-render { width: 100%; max-width: 280px; height: 180px; margin: 0 auto; display: block; }
+
+        .interpretation-box { background: var(--blue-light); border: 1px solid rgba(30,64,175,0.15); border-left: 5px solid var(--blue); border-radius: 8px; padding: 15px; margin-bottom: 20px; font-size: 13px; }
+        
+        .table-wrapper { overflow-x: auto; margin-bottom: 20px; border: 1px solid var(--gray-border); border-radius: 8px; }
+        .table-review { width: 100%; border-collapse: collapse; font-size: 11px; background: #fff; text-align: left; min-width: 700px; }
+        .table-review th, .table-review td { padding: 10px; border-bottom: 1px solid var(--gray-border); }
+        .table-review th { background: var(--navy); color: #fff; font-weight: 600; text-transform: uppercase; font-size: 10px; text-align: center; }
+        .table-review td.center { text-align: center; font-weight: 600; }
+        .status-badge { display: inline-block; padding: 2px 6px; border-radius: 12px; font-size: 9px; font-weight: 700; text-transform: uppercase; }
+        .status-badge.b { background: var(--success-light); color: var(--success); }
+        .status-badge.s { background: var(--danger-light); color: var(--danger); }
+        .status-badge.k { background: #f1f5f9; color: #64748b; }
+        .pembahasan-text { font-style: italic; color: #475569; display: block; margin-top: 4px; background: #fafafa; padding: 4px; border-radius: 4px; border-left: 2px solid var(--gray-border); }
+    </style>
+</head>
+<body>
+
+<div class="container" id="appBoundary">
+    <header>
+        <div class="brand-sub">Persona Research & Consulting</div>
+        <h1>TES KETELITIAN SELEKSI PROFESIONAL (SERI 2)</h1>
+    </header>
+
+    <div id="pageLogin" class="page-box">
+        <div class="instructions">
+            <h3 style="color: var(--navy); margin-bottom: 6px; text-transform: uppercase; font-size: 13px;">Petunjuk Pelaksanaan Ujian (SERI 2):</h3>
+            <p>1. Tes terdiri dari 100 butir soal baru yang menguji kecermatan data, angka, matriks, ejaan, dan simbol.</p>
+            <p>2. Alokasi waktu pengerjaan total adalah 40 Menit.</p>
+            <p>3. Stimulus soal dan pilihan jawaban berada dalam satu area fokus layar.</p>
+        </div>
+        <div class="input-group">
+            <label for="inputNama">Nama Lengkap Peserta Ujian:</label>
+            <input type="text" id="inputNama" placeholder="Ketik nama lengkap Anda..." autocomplete="off">
+        </div>
+        <button class="btn" onclick="initiateTest()">Mulai Ujian</button>
+    </div>
+
+    <div id="pageTest" style="display: none; flex-grow: 1; flex-direction: column;">
+        <div class="info-bar">
+            <div id="displayPeserta" style="color: var(--navy); text-transform: uppercase; font-size: 13px; font-weight: 700;">Siswa: -</div>
+            <div class="timer-box" id="displayTimer">40:00</div>
+        </div>
+        
+        <div class="workspace" id="mainWorkspaceArea">
+            <div class="question-box">
+                <div class="q-header">
+                    <span id="displayNoSoal">Soal No: 1 / 100</span>
+                    <span id="displayTipeSoal" style="text-transform: uppercase; color: var(--blue);">Tipe</span>
+                </div>
+                
+                <div class="q-body" id="boxStimulusBody"></div>
+
+                <div class="control-panel">
+                    <button class="btn btn-nav" onclick="navigateQuestion(-1)">◀ Sebelumnya</button>
+                    <button class="btn btn-nav" onclick="navigateQuestion(1)">Selanjutnya ▶</button>
+                    <button class="btn btn-danger" style="padding: 8px 16px; font-size: 13px;" onclick="triggerSubmitConfirmation()">Selesai</button>
+                </div>
+            </div>
+
+            <div class="nav-panel">
+                <h3>Lembar Jawaban (Navigasi 1 - 100)</h3>
+                <div class="grid-nav" id="panelGridNav"></div>
+                <div class="nav-legends">
+                    <div class="leg-item" style="background: var(--gold); color: #fff;">Aktif</div>
+                    <div class="leg-item" style="background: var(--success); color: #fff;">Terisi</div>
+                    <div class="leg-item" style="background: #e2e8f0; color: #1e293b;">Belum</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div id="pageResult" class="results-box">
+        <h2 style="text-align: center; color: var(--navy); margin-bottom: 20px; border-bottom: 2px solid var(--navy); padding-bottom: 8px; font-size: 18px;">
+            LAPORAN PSIKOMETRIK EVALUASI KETELITIAN (SERI 2)
+        </h2>
+        
+        <div class="dashboard-grid">
+            <div class="score-circle-card">
+                <span style="font-size: 12px; font-weight: 600; text-transform: uppercase; color: #94a3b8;">Skor Akurasi</span>
+                <div class="circle-container">
+                    <canvas id="canvasCircleScore" class="circle-canvas" width="130" height="130"></canvas>
+                    <div class="circle-text">
+                        <div class="circle-score" id="resTextScore">0</div>
+                        <div class="circle-label" style="font-size:11px;">Skala 100</div>
+                    </div>
+                </div>
+                <div class="badge-kategori" id="resTextKategori">-</div>
+            </div>
+
+            <div class="metrics-summary">
+                <div class="metric-card"><b>Benar</b><div class="metric-val" id="resMetricBenar" style="color: var(--success);">0</div></div>
+                <div class="metric-card"><b>Salah</b><div class="metric-val" id="resMetricSalah" style="color: var(--danger);">0</div></div>
+                <div class="metric-card"><b>Kosong</b><div class="metric-val" id="resMetricKosong" style="color: #64748b;">0</div></div>
+                <div class="metric-card"><b>Waktu Pakai</b><div class="metric-val" id="resMetricWaktu" style="color: var(--blue); font-size: 16px;">00:00</div></div>
+                <div class="metric-card"><b>Sisa Waktu</b><div class="metric-val" id="resMetricSisaWaktu" style="color: var(--danger); font-size: 16px;">00:00</div></div>
+                <div class="metric-card"><b>Rerata / Soal</b><div class="metric-val" id="resMetricRerata" style="font-size: 16px;">0.0s</div></div>
+                <div class="metric-card full">
+                    <b>Rasio Penyelesaian Tugas</b>
+                    <div style="display: flex; align-items: center; gap: 10px; margin-top: 5px;">
+                        <span style="font-weight: 700; font-size: 12px;" id="resTextPercent">0%</span>
+                        <div class="progress-bar-container"><div class="progress-bar-fill" id="resProgressBar"></div></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <div class="charts-row">
+            <div class="chart-container-box"><h4>Proporsi Status Jawaban</h4><canvas id="canvasPieChart" class="canvas-render"></canvas></div>
+            <div class="chart-container-box"><h4>Performa Berdasarkan Jenis</h4><canvas id="canvasBarChartType" class="canvas-render"></canvas></div>
+        </div>
+
+        <div class="charts-row" style="grid-template-columns: 1fr;">
+            <div class="chart-container-box" style="max-width: 100%;">
+                <h4>Performa Berdasarkan Tingkat Kesulitan</h4>
+                <canvas id="canvasBarChart" class="canvas-render" style="max-width: 500px; height: 200px;"></canvas>
+            </div>
+        </div>
+
+        <div class="interpretation-box">
+            <h4 style="font-weight:700; color:var(--blue); margin-bottom:8px; text-transform:uppercase;">Analisis Profil Kompetensi</h4>
+            <div id="resNarasiKualitatif">Memuat analisis...</div>
+        </div>
+
+        <div class="review-section">
+            <h3 style="margin-bottom: 8px; font-size: 14px;">Lembar Evaluasi & Pembahasan</h3>
+            <div class="table-wrapper">
+                <table class="table-review">
+                    <thead>
+                        <tr>
+                            <th style="width: 40px;">No</th>
+                            <th style="width: 140px;">Jenis & Tingkat</th>
+                            <th style="width: 80px; text-align: center;">Jawaban</th>
+                            <th style="width: 80px; text-align: center;">Kunci</th>
+                            <th style="width: 70px; text-align: center;">Status</th>
+                            <th>Penjelasan Logika Pembahasan</th>
+                        </tr>
+                    </thead>
+                    <tbody id="tableReviewBody"></tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // BANK SOAL SERI 2 - 100 SOAL YANG BERBEDA SAMA SEKALI DARI SERI 1
+    const MASTER_QUESTION_BANK = [
+        { id: 1, type: "Pencocokan Angka", difficulty: "Mudah", stim: ["381045", "381045"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kedua deret angka numerik identik pada setiap posisi digital." },
+        { id: 2, type: "Pencocokan Angka", difficulty: "Mudah", stim: ["729406", "729406"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Seluruh karakter pembentuk deret angka terkonfirmasi sinkron sempurna." },
+        { id: 3, type: "Pencocokan Angka", difficulty: "Mudah", stim: ["840192", "840132"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Anomali posisi ke-5: Angka 9 berubah menjadi angka 3." },
+        { id: 4, type: "Pencocokan Angka", difficulty: "Sedang", stim: ["66277182", "66277182"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Seluruh elemen numerik memiliki nilai mutu posisi yang sama." },
+        { id: 5, type: "Pencocokan Angka", difficulty: "Sedang", stim: ["19384729", "19384229"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Ketidakcocokan pada elemen digit ke-6: Angka 7 bermutasi menjadi angka 2." },
+        { id: 6, type: "Pencocokan Angka", difficulty: "Sedang", stim: ["40591834", "40591834"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pemeriksaan baris digital menyatakan hasil kecocokan mutlak." },
+        { id: 7, type: "Pencocokan Angka", difficulty: "Sedang Sulit", stim: ["1122334455", "1122334455"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pola angka kembar berurutan dinyatakan pas dan cocok." },
+        { id: 8, type: "Pencocokan Angka", difficulty: "Sedang Sulit", stim: ["9090123456", "9090123466"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Cacat ketikan pada digit ke-9: Nilai angka 5 berubah menjadi angka 6." },
+        { id: 9, type: "Pencocokan Angka", difficulty: "Sedang Sulit", stim: ["7776665554", "7776665554"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Deret angka penurunan triple konstan terverifikasi identik." },
+        { id: 10, type: "Pencocokan Angka", difficulty: "Sulit", stim: ["1234567890123", "1234567890123"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Rentetan deret urutan angka panjang terkonfirmasi cocok 100%." },
+        { id: 11, type: "Pencocokan Angka", difficulty: "Sulit", stim: ["8839401923847", "8839401923347"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kesalahan optis makro pada digit ke-11: Angka 8 berganti menjadi angka 3." },
+        { id: 12, type: "Pencocokan Angka", difficulty: "Sulit", stim: ["5050505050505", "5050505050505"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Sinyal biner berulang dinyatakan serasi tanpa cacat." },
+        { id: 13, type: "Pencocokan Angka", difficulty: "Sangat Sulit", stim: ["999911119999111", "999911119999111"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Blok klaster angka panjang dinyatakan lolos uji otentifikasi visual." },
+        { id: 14, type: "Pencocokan Angka", difficulty: "Sangat Sulit", stim: ["124356879012345", "124356879012335"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Penyimpangan data mikro pada digit ke-14: Angka 4 digantikan angka 3." },
+        { id: 15, type: "Pencocokan Angka", difficulty: "Sangat Sulit", stim: ["765432109876543", "765432109876543"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Deret mundur angka makro terkonfirmasi cocok presisi." },
+        { id: 16, type: "Pencocokan Huruf", difficulty: "Mudah", stim: ["XYZWVK", "XYZWVK"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Karakter susunan alfabet kapital sinkron berurutan." },
+        { id: 17, type: "Pencocokan Huruf", difficulty: "Mudah", stim: ["PQRSTU", "PQRSTU"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Struktur string huruf besar terbukti lolos verifikasi spasial." },
+        { id: 18, type: "Pencocokan Huruf", difficulty: "Mudah", stim: ["dbdbdb", "dbdddb"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Ilusi cermin huruf: Pada karakter ke-4, huruf 'b' tertukar dengan 'd'." },
+        { id: 19, type: "Pencocokan Huruf", difficulty: "Sedang", stim: ["uuvvuuvv", "uuvvuuvv"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Rentetan huruf kecil u dan v terbukti identik posisi." },
+        { id: 20, type: "Pencocokan Huruf", difficulty: "Sedang", stim: ["pqoqpqoq", "pqoqpqoq"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Struktur lingkaran dan tangkai alfabet kecil terverifikasi serasi." },
+        { id: 21, type: "Pencocokan Huruf", difficulty: "Sedang", stim: ["KkKkKkKk", "KkKkkkKk"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Ketidaksesuaian kapitalisasi pada posisi ke-5: Huruf besar 'K' menjadi kecil 'k'." },
+        { id: 22, type: "Pencocokan Huruf", difficulty: "Sedang Sulit", stim: ["MnMnNnNm", "MnMnNnNm"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kombinasi lengkung kaki m dan n kapital-kecil sinkron." },
+        { id: 23, type: "Pencocokan Huruf", difficulty: "Sedang Sulit", stim: ["AABBCCDDXX", "AABBCCDDXY"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Karakter penutup ekor berbeda: Elemen 'XX' bermutasi menjadi 'XY'." },
+        { id: 24, type: "Pencocokan Huruf", difficulty: "Sedang Sulit", stim: ["HjHjHjHjHj", "HjHjHjHjHj"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Simetri sekuensial huruf dinyatakan pas dan lolos uji ketelitian." },
+        { id: 25, type: "Pencocokan Huruf", difficulty: "Sulit", stim: ["fffttfffbfff", "fffttfffbfff"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Rentetan anatomi tangkai vertikal huruf kecil dinyatakan identik." },
+        { id: 26, type: "Pencocokan Huruf", difficulty: "Sulit", stim: ["YYYYVYYYYVYY", "YYYYVYYYYVYY"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Ilusi persimpangan garis Y dan V dinyatakan cocok sempurna." },
+        { id: 27, type: "Pencocokan Huruf", difficulty: "Sulit", stim: ["CCCCCCGCCCCC", "CCCCCCQCCCCC"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kelainan visual bentuk lingkaran terbuka: Huruf 'G' digantikan oleh 'Q'." },
+        { id: 28, type: "Pencocokan Huruf", difficulty: "Sangat Sulit", stim: ["MWMWMWMWMWMW", "MWMWMWMWMWMW"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pola inversi atas bawah M dan W terbukti identik presisi." },
+        { id: 29, type: "Pencocokan Huruf", difficulty: "Sangat Sulit", stim: ["O0OO0OO0OO0O", "O0OO0OOOoo0O"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Distorsi struktural pada tengah string: Kombinasi kapital/angka meleset." },
+        { id: 30, type: "Pencocokan Huruf", difficulty: "Sangat Sulit", stim: ["S5S5S5S5S5S5", "S5S5S5S5S5S5"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kombinasi lekukan S dan 5 dinyatakan cocok secara mutlak." },
+        { id: 31, type: "Kode Alfanumerik", difficulty: "Mudah", stim: ["ID501X", "ID501X"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kode entri identifikasi terverifikasi cocok tanpa hambatan." },
+        { id: 32, type: "Kode Alfanumerik", difficulty: "Mudah", stim: ["REG88A", "REG88B"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Perubahan kode kategori akhir: Huruf 'A' berubah menjadi 'B'." },
+        { id: 33, type: "Kode Alfanumerik", difficulty: "Mudah", stim: ["3K9W7Z", "3K9W7Z"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kombinasi alfanumerik pendek dinyatakan valid dan sinkron." },
+        { id: 34, type: "Kode Alfanumerik", difficulty: "Sedang", stim: ["6X7Y8Z90A", "6X7Y8Z90A"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Penyusunan kode seri berjalan terbukti lolos validasi." },
+        { id: 35, type: "Kode Alfanumerik", difficulty: "Sedang", stim: ["B70701IlM", "B70701I1M"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kerancuan elemen tengah: Huruf 'l' (L kecil) tertukar dengan angka '1'." },
+        { id: 36, type: "Kode Alfanumerik", difficulty: "Sedang", stim: ["PRC-Seri2", "PRC-Seri2"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Struktur penulisan merek kode alfanumerik identik." },
+        { id: 37, type: "Kode Alfanumerik", difficulty: "Sedang Sulit", stim: ["A1B2C3D4E5", "A1B2C3D4E5"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Sekuensial lompatan nilai alfanumerik sinkron biner." },
+        { id: 38, type: "Kode Alfanumerik", difficulty: "Sedang Sulit", stim: ["99O0O1Il77", "9900O1Il77"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kekeliruan input digital: Huruf 'O' kapital berubah menjadi angka '0'." },
+        { id: 39, type: "Kode Alfanumerik", difficulty: "Sedang Sulit", stim: ["XYZ987ABC1", "XYZ987ABC1"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Gabungan tiga klaster data terbukti lolos verifikasi akurasi." },
+        { id: 40, type: "Kode Alfanumerik", difficulty: "Sulit", stim: ["M0O1Il2B34S5", "M0O1Il2B34S5"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Rangkaian sandi rumit terkonfirmasi presisi dan legal." },
+        { id: 41, type: "Kode Alfanumerik", difficulty: "Sulit", stim: ["9871I0O2938A", "9871I0O293BA"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Penyimpangan data ujung klaster: Angka '8' berganti wujud menjadi huruf 'B'." },
+        { id: 42, type: "Kode Alfanumerik", difficulty: "Sulit", stim: ["PRC2026Maju", "PRC2026Maju"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kombinasi kode nama korporat terbukti cocok." },
+        { id: 43, type: "Kode Alfanumerik", difficulty: "Sangat Sulit", stim: ["rnM1l0O9823XyZ", "rnM1l0O9823XyZ"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Sandi enkripsi berkas terverifikasi aman dan identik mutlak." },
+        { id: 44, type: "Kode Alfanumerik", difficulty: "Sangat Sulit", stim: ["1029384756IlO0B", "1029384756IlO08"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Cacat ketikan pada karakter penutup: Huruf 'B' berubah menjadi nilai angka '8'." },
+        { id: 45, type: "Kode Alfanumerik", difficulty: "Sangat Sulit", stim: ["999888777AbCdEf", "999888777AbCdEf"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Seluruh rangkaian string panjang lolos uji kecermatan visual." },
+        { id: 46, type: "Pencocokan Simbol", difficulty: "Mudah", stim: ["○●□■", "○●□■"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kombinasi geometri dasar geometris terbukti serasi." },
+        { id: 47, type: "Pencocokan Simbol", difficulty: "Mudah", stim: ["★☆★☆", "★☆★★"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Anomali ekor simbol: Bintang transparan berubah wujud menjadi pekat." },
+        { id: 48, type: "Pencocokan Simbol", difficulty: "Mudah", stim: ["▲▼▲▼", "▲▼▲▼"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Arah hadap segitiga atas bawah sinkron sempurna." },
+        { id: 49, type: "Pencocokan Simbol", difficulty: "Sedang", stim: ["◆◇◆◇◆◇", "◆◇◆◇◆◇"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Belah ketupat warna-selang dinyatakan pas." },
+        { id: 50, type: "Pencocokan Simbol", difficulty: "Sedang", stim: ["✚✖✚✖✚✖", "✚✖✚✖✖✖"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Perubahan bentuk pada objek ke-5: Simbol tambah '+' diganti silang '✖'." },
+        { id: 51, type: "Pencocokan Simbol", difficulty: "Sedang", stim: ["☀☁☀☁☀☁", "☀☁☀☁☀☁"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Elemen piktogram cuaca terverifikasi cocok penuh." },
+        { id: 52, type: "Pencocokan Simbol", difficulty: "Sedang Sulit", stim: ["■■□□■■□□", "■■□□■■□□"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Symmetry blok warna terbukti lolos validasi sensorik." },
+        { id: 53, type: "Pencocokan Simbol", difficulty: "Sedang Sulit", stim: ["▲▼▼▲▲▼▼▲", "▲▼▼▲▲▼▲▲"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kesalahan arah objek ke-7: Segitiga bawah '▼' terbalik menjadi atas '▲'." },
+        { id: 54, type: "Pencocokan Simbol", difficulty: "Sedang Sulit", stim: ["●○●○●○●○", "●○●○●○●○"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pola dot matriks sirkular terverifikasi serasi." },
+        { id: 55, type: "Pencocokan Simbol", difficulty: "Sulit", stim: ["★★★★☆☆★★★★", "★★★★☆☆★★★★"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Klaster konstelasi bentuk terbukti seimbang dan identik." },
+        { id: 56, type: "Pencocokan Simbol", difficulty: "Sulit", stim: ["◆◆◆◆◆◆◆◆◆◇", "◆◆◆◆◆◆◆◆◆◆"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Anomali ujung akhir: Elemen transparan berubah terisi warna pekat." },
+        { id: 57, type: "Pencocokan Simbol", difficulty: "Sulit", stim: ["■□■□■□■□■□", "■□■□■□■□■□"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Rangkaian baris papan catur mini terkonfirmasi cocok." },
+        { id: 58, type: "Pencocokan Simbol", difficulty: "Sangat Sulit", stim: ["▲▼▲▼▲▼▲▼▲▼▲▼", "▲▼▲▼▲▼▲▼▲▼▲▼"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Gelombang frekuensi arah objek dinyatakan pas dan lolos uji." },
+        { id: 59, type: "Pencocokan Simbol", difficulty: "Sangat Sulit", stim: ["●●●●●●●●●●●○", "●●●●●●●●●●●●"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Cacat piktogram pada elemen ke-12: Lingkaran putih berubah menjadi hitam." },
+        { id: 60, type: "Pencocokan Simbol", difficulty: "Sangat Sulit", stim: ["☀☀☁☁☂☂☀☀☁☁☂☂", "☀☀☁☁☂☂☀☀☁☁☂☂"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Rentetan makro simbol iklim dinyatakan cocok mutlak." },
+        { id: 61, type: "Matrix Checking", difficulty: "Mudah", target: "X2", matrix: [["11","22","33"],["44","X2","66"],["77","88","99"]], options: ["Ada", "Tidak Ada"], answer: "Ada", exp: "Koordinat akurat: Target 'X2' ditemukan pada posisi pusat baris 2 kolom 2." },
+        { id: 62, type: "Matrix Checking", difficulty: "Mudah", target: "M9", matrix: [["AA","BB","CC"],["DD","EE","FF"],["GG","HH","II"]], options: ["Ada", "Tidak Ada"], answer: "Tidak Ada", exp: "Pencarian nihil: Nilai data 'M9' tidak tertanam di dalam sel." },
+        { id: 63, type: "Matrix Checking", difficulty: "Sedang", target: "R5", matrix: [["KK","LL","MM","NN"],["OO","PP","QQ","R5"],["SS","TT","UU","VV"],["WW","XX","YY","ZZ"]], options: ["Ada", "Tidak Ada"], answer: "Ada", exp: "Koordinat akurat: Target 'R5' bersandar di tepi baris ke-2 kolom ke-4." },
+        { id: 64, type: "Matrix Checking", difficulty: "Sedang", target: "B0", matrix: [["BB","BB","BB","BB"],["BB","BB","BB","BB"],["BB","BB","BB","BB"],["BB","BB","BB","BB"]], options: ["Ada", "Tidak Ada"], answer: "Tidak Ada", exp: "Ilusi optik: Seluruh elemen adalah huruf 'B' murni, target 'B0' absen." },
+        { id: 65, type: "Matrix Checking", difficulty: "Sedang Sulit", target: "44", matrix: [["45","45","45","45","45"],["45","45","45","45","45"],["45","45","45","45","45"],["45","45","44","45","45"],["45","45","45","45","45"]], options: ["Ada", "Tidak Ada"], answer: "Ada", exp: "Target '44' terselip di baris ke-4 kolom ke-3 di antara dominasi angka 45." },
+        { id: 66, type: "Matrix Checking", difficulty: "Sedang Sulit", target: "1I", matrix: [["11","11","11","11","11"],["11","11","11","11","11"],["11","11","11","11","11"],["11","11","11","11","11"],["11","11","11","11","11"]], options: ["Ada", "Tidak Ada"], answer: "Tidak Ada", exp: "Target '1I' tidak ditemukan karena seluruh sel berisi nilai angka '11'." },
+        { id: 67, type: "Matrix Checking", difficulty: "Sulit", target: "Z0", matrix: [["ZZ","ZZ","ZZ","ZZ","ZZ","ZZ"],["ZZ","ZZ","ZZ","ZZ","ZZ","ZZ"],["ZZ","ZZ","ZZ","ZZ","ZZ","ZZ"],["ZZ","ZZ","ZZ","Z0","ZZ","ZZ"],["ZZ","ZZ","ZZ","ZZ","ZZ","ZZ"],["ZZ","ZZ","ZZ","ZZ","ZZ","ZZ"]], options: ["Ada", "Tidak Ada"], answer: "Ada", exp: "Target 'Z0' sukses diisolasi pada titik koordinat baris ke-4 kolom ke-4." },
+        { id: 68, type: "Matrix Checking", difficulty: "Sulit", target: "V2", matrix: [["VV","VV","VV","VV","VV","VV"],["VV","VV","VV","VV","VV","VV"],["VV","VV","VV","VV","VV","VV"],["VV","VV","VV","VV","VV","VV"],["VV","VV","VV","VV","VV","VV"],["VV","VV","VV","VV","VV","VV"]], options: ["Ada", "Tidak Ada"], answer: "Tidak Ada", exp: "Verifikasi gagal: Seluruh matriks homogen diisi karakter 'VV'." },
+        { id: 69, type: "Matrix Checking", difficulty: "Sangat Sulit", target: "9O", matrix: [["99","99","99","99","99","99","99"],["99","99","99","99","99","99","99"],["99","99","99","99","99","99","99"],["99","99","99","99","99","99","99"],["99","99","99","99","99","99","99"],["99","99","99","99","99","99","99"],["99","99","99","99","99","99","9O"]], options: ["Ada", "Tidak Ada"], answer: "Ada", exp: "Target '9O' (Sembilan-O) tertanam di pojok paling kanan bawah (Baris 7 Kolom 7)." },
+        { id: 70, type: "Matrix Checking", difficulty: "Sangat Sulit", target: "K1", matrix: [["KK","KK","KK","KK","KK","KK","KK"],["KK","KK","KK","KK","KK","KK","KK"],["KK","KK","KK","KK","KK","KK","KK"],["KK","KK","KK","KK","KK","KK","KK"],["KK","KK","KK","KK","KK","KK","KK"],["KK","KK","KK","KK","KK","KK","KK"],["KK","KK","KK","KK","KK","KK","KK"]], options: ["Ada", "Tidak Ada"], answer: "Tidak Ada", exp: "Uji lacak selesai: Komponen 'K1' dinyatakan tidak eksis dalam blok." },
+        { id: 71, type: "Data Checking", difficulty: "Mudah", label: "Nomor Registrasi", v1: "REG-9910", v2: "REG-9910", options: ["Sama", "Berbeda"], answer: "Sama", exp: "Validasi sukses: Berkas administrasi dinyatakan serasi dan sah." },
+        { id: 72, type: "Data Checking", difficulty: "Mudah", label: "ID Karyawan", v1: "PRC-002", v2: "PRC-020", options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Anomali letak angka nol: Nilai penulisan tidak sinkron (002 vs 020)." },
+        { id: 73, type: "Data Checking", difficulty: "Sedang", label: "Kode SN Alat", v1: "SN-8823-X", v2: "SN-8823-X", options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pencocokan string data logistik dinyatakan lolos sensor." },
+        { id: 74, type: "Data Checking", difficulty: "Sedang", label: "Domain Website", v1: "www.usahaki.id", v2: "www.usahaki.co.id", options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Perbedaan ekstensi domain: Alamat sistem meleset (.id vs .co.id)." },
+        { id: 75, type: "Data Checking", difficulty: "Sedang Sulit", label: "Nomor Sertifikat", v1: "SER/2026/05/A", v2: "SER/2026/05/A", options: ["Sama", "Berbeda"], answer: "Sama", exp: "Seluruh tanda baca garing dan kapitalisasi terbukti identik." },
+        { id: 76, type: "Data Checking", difficulty: "Sedang Sulit", label: "Kode Anggaran", v1: "RAB-2026-IX-01", v2: "RAB-2026-XI-01", options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Inversi angka romawi tengah: Karakter tertukar posisinya (IX vs XI)." },
+        { id: 77, type: "Data Checking", difficulty: "Sulit", label: "Akta Notaris", v1: "No.45-A/Persona/2026", v2: "No.45-A/Persona/2026", options: ["Sama", "Berbeda"], answer: "Sama", exp: "Satu kesatuan teks hukum terverifikasi akurat." },
+        { id: 78, type: "Data Checking", difficulty: "Sulit", label: "Pelat Nomor", v1: "B 7894 PRC", v2: "B 7894 Prc", options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Cacat penulisan huruf besar kecil pada kode wilayah (PRC vs Prc)." },
+        { id: 79, type: "Data Checking", difficulty: "Sangat Sulit", label: "Token Enkripsi", v1: "TK-901lI-092-A", v2: "TK-901lI-092-A", options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kombinasi rumit angka, L kecil, dan I kapital terbukti serasi murni." },
+        { id: 80, type: "Data Checking", difficulty: "Sangat Sulit", label: "ID Transaksi Bank", v1: "TX-88310-O92-2026", v2: "TX-88310-092-2026", options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Ketidakcocokan mikro: Bagian tengah menggunakan huruf 'O' sedangkan pasangannya angka '0'." },
+        { id: 81, type: "Proofreading", difficulty: "Mudah", stim: ["KONSULTASI", "KONSULTASI"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pengecekan ejaan kamus: Istilah dinyatakan baku dan serasi." },
+        { id: 82, type: "Proofreading", difficulty: "Mudah", stim: ["KUALITAS", "KWALITAS"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kesalahan ortografi: Bentuk tidak baku terdeteksi pada kata kedua (w vs u)." },
+        { id: 83, type: "Proofreading", difficulty: "Sedang", stim: ["EVALUASI", "EVALUASI"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Struktur leksikal kata terkonfirmasi bersih dari cacat ketik." },
+        { id: 84, type: "Proofreading", difficulty: "Sedang", stim: ["KONSEKUENSI", "KONSEKWENSI"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Typo ejaan: Penggunaan huruf W menggantikan aturan baku U." },
+        { id: 85, type: "Proofreading", difficulty: "Sedang Sulit", stim: ["KOMPETENSI", "KOMPETENSI"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Morfologi struktur kata serasi secara menyeluruh." },
+        { id: 86, type: "Proofreading", difficulty: "Sedang Sulit", stim: ["STANDARD", "STANDAR"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Penyusupan serapan asing: Kata pertama menggunakan akhiran 'D' ilegal." },
+        { id: 87, type: "Proofreading", difficulty: "Sulit", stim: ["AMANDEMEN", "AMANDEMEN"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Leksikal kata terbukti sah sesuai regulasi bahasa." },
+        { id: 88, type: "Proofreading", difficulty: "Sulit", stim: ["APRESIASI", "APRESIASl"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Manipulasi visual: Huruf akhir 'I' besar digantikan oleh 'l' kecil." },
+        { id: 89, type: "Proofreading", difficulty: "Sangat Sulit", stim: ["PSIKODIAGNOSTIKA", "PSIKODIAGNOSTIKA"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Kata serapan kompleks terbukti lolos dari uji ketelitian." },
+        { id: 90, type: "Proofreading", difficulty: "Sangat Sulit", stim: ["REKREASIONAL", "REKREASIONIL"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Penyimpangan vokal akhir: Akhiran kata berubah menjadi '-nil'." },
+        { id: 91, type: "Visual Pattern Matching", difficulty: "Mudah", stim: ["■■□□", "■■□□"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pola bentuk geometris seimbang kiri kanan." },
+        { id: 92, type: "Visual Pattern Matching", difficulty: "Mudah", stim: ["▲▲▲▼", "▲▲▼▼"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Pergeseran orientasi spasial pada elemen ke-3." },
+        { id: 93, type: "Visual Pattern Matching", difficulty: "Sedang", stim: ["◆◆◇◇◆◆", "◆◆◇◇◆◆"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Keseimbangan sekuensial gambar terkonfirmasi serasi." },
+        { id: 94, type: "Visual Pattern Matching", difficulty: "Sedang", stim: ["○○●○○●", "○○●○○○"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kehilangan elemen: Dot hitam terakhir terhapus menjadi lingkaran putih." },
+        { id: 95, type: "Visual Pattern Matching", difficulty: "Sedang Sulit", stim: ["★★☆☆★★☆☆", "★★☆☆★★☆☆"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Ritme pengulangan bentuk visual terbukti akurat." },
+        { id: 96, type: "Visual Pattern Matching", difficulty: "Sedang Sulit", stim: ["✚✖✚✖✚✖✚✖", "✚✖✚✖✚✖✖✖"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Kerusakan struktur sekuensial pada segmen penutup baris." },
+        { id: 97, type: "Visual Pattern Matching", difficulty: "Sulit", stim: ["☀☁☂☀☁☂☀☁", "☀☁☂☀☁☂☀☁"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Pola makro piktogram mengalir secara konstan dan cocok." },
+        { id: 98, type: "Visual Pattern Matching", difficulty: "Sulit", stim: ["◆◇◆◇◆◇◆◇◆◇", "◆◇◆◇◆◇◆◇◇◇"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Distorsi visual segmen akhir: Pengulangan pola terputus." },
+        { id: 99, type: "Visual Pattern Matching", difficulty: "Sangat Sulit", stim: ["■■■■■■□□□□□□", "■■■■■■□□□□□□"], options: ["Sama", "Berbeda"], answer: "Sama", exp: "Perbandingan skala blok hitam putih dinyatakan seimbang." },
+        { id: 100, type: "Visual Pattern Matching", difficulty: "Sangat Sulit", stim: ["▲▼▲▼▲▼▲▼▲▼▲▼", "▲▼▲▼▲▼▲▼▲▼▼▼"], options: ["Sama", "Berbeda"], answer: "Berbeda", exp: "Anomali inversi spasial ekstrem pada dua komponen akhir." }
+    ];
+
+    let randomizedQuestions = [];
+    let currentQuestionIndex = 0;
+    let userAnswers = {};
+    let totalDurationSeconds = 40 * 60;
+    let timerCountdownInterval = null;
+    let studentName = "";
+    let lastTimestamp = 0;
+
+    function fisherYatesShuffle(array) {
+        let currentIndex = array.length, randomIndex;
+        while (currentIndex !== 0) {
+            randomIndex = Math.floor(Math.random() * currentIndex);
+            currentIndex--;
+            [array[currentIndex], array[randomIndex]] = [array[randomIndex], array[currentIndex]];
+        }
+        return array;
+    }
+
+    function initiateTest() {
+        const nameInput = document.getElementById("inputNama").value.trim();
+        if (!nameInput) {
+            alert("Harap masukkan nama lengkap Anda.");
+            return;
+        }
+        studentName = nameInput;
+        document.getElementById("displayPeserta").textContent = "Siswa: " + studentName.toUpperCase();
+
+        let originalCopy = JSON.parse(JSON.stringify(MASTER_QUESTION_BANK));
+        randomizedQuestions = fisherYatesShuffle(originalCopy);
+        userAnswers = {};
+        currentQuestionIndex = 0;
+        totalDurationSeconds = 40 * 60;
+
+        document.getElementById("pageLogin").style.display = "none";
+        document.getElementById("pageTest").style.display = "flex";
+
+        buildNavigationGrid();
+        renderActiveQuestion();
+        activateTimerCountdown();
+    }
+
+    function buildNavigationGrid() {
+        const gridNavElement = document.getElementById("panelGridNav");
+        gridNavElement.innerHTML = "";
+        randomizedQuestions.forEach((q, idx) => {
+            const gridItem = document.createElement("div");
+            gridItem.className = "grid-item";
+            gridItem.id = `navIdx_${idx}`;
+            gridItem.textContent = idx + 1;
+            gridItem.onclick = () => jumpToSpecificQuestion(idx);
+            gridNavElement.appendChild(gridItem);
+        });
+        updateNavigationGridStatus();
+    }
+
+    function updateNavigationGridStatus() {
+        randomizedQuestions.forEach((q, idx) => {
+            const gridItem = document.getElementById(`navIdx_${idx}`);
+            if (!gridItem) return;
+            
+            gridItem.classList.remove("active", "answered");
+            if (userAnswers[q.id] !== undefined) {
+                gridItem.classList.add("answered");
+            }
+            if (idx === currentQuestionIndex) {
+                gridItem.classList.add("active");
+            }
+        });
+    }
+
+    function renderActiveQuestion() {
+        window.scrollTo(0, 0);
+        document.getElementById("appBoundary").scrollIntoView({ behavior: "smooth", block: "start" });
+
+        updateNavigationGridStatus();
+        const currentQuestion = randomizedQuestions[currentQuestionIndex];
+        
+        document.getElementById("displayNoSoal").textContent = `Soal No: ${currentQuestionIndex + 1} / 100 [${currentQuestion.difficulty}]`;
+        document.getElementById("displayTipeSoal").textContent = currentQuestion.type;
+
+        const containerStimulus = document.getElementById("boxStimulusBody");
+        containerStimulus.innerHTML = "";
+
+        // RENDER STIMULUS BERDASARKAN JENIS
+        if (currentQuestion.type === "Matrix Checking") {
+            const labelTarget = document.createElement("div");
+            labelTarget.style.marginBottom = "8px";
+            labelTarget.style.fontSize = "13px";
+            labelTarget.innerHTML = `Cari Target: <b style="font-size:22px; padding:2px 8px; font-family:monospace; color:var(--danger);">${currentQuestion.target}</b> di dalam matriks:`;
+            containerStimulus.appendChild(labelTarget);
+
+            const htmlTable = document.createElement("table");
+            htmlTable.className = "matrix-table";
+            currentQuestion.matrix.forEach(row => {
+                const tr = document.createElement("tr");
+                row.forEach(cell => {
+                    const td = document.createElement("td");
+                    td.textContent = cell;
+                    tr.appendChild(td);
+                });
+                htmlTable.appendChild(tr);
+            });
+            containerStimulus.appendChild(htmlTable);
+
+        } else if (currentQuestion.type === "Data Checking") {
+            const mainLabel = document.createElement("div");
+            mainLabel.style.marginBottom = "8px";
+            mainLabel.style.fontSize = "13px";
+            mainLabel.innerHTML = `Verifikasi berkas bidang: <b>${currentQuestion.label}</b>`;
+            containerStimulus.appendChild(mainLabel);
+
+            const wrapperData = document.createElement("div");
+            wrapperData.className = "data-check-box";
+            wrapperData.innerHTML = `
+                <div class="data-check-row">
+                    <div class="data-check-cell head">Bidang</div>
+                    <div class="data-check-cell head">Master Berkas</div>
+                    <div class="data-check-cell head">Entri Sistem</div>
+                </div>
+                <div class="data-check-row">
+                    <div class="data-check-cell label">${currentQuestion.label}</div>
+                    <div class="data-check-cell val" style="color: var(--navy);">${currentQuestion.v1}</div>
+                    <div class="data-check-cell val" style="color: var(--blue);">${currentQuestion.v2}</div>
+                </div>
+            `;
+            containerStimulus.appendChild(wrapperData);
+
+        } else {
+            const elementStimulusText = document.createElement("div");
+            elementStimulusText.className = "q-stimulus";
+            if (currentQuestion.type === "Pencocokan Simbol" || currentQuestion.type === "Visual Pattern Matching") {
+                elementStimulusText.classList.add("symbols");
+            }
+            elementStimulusText.innerHTML = `${currentQuestion.stim[0]}<br><span style="font-size:11px; font-weight:normal; color:#64748b; text-transform:uppercase;">Komparasi Dengan</span><br>${currentQuestion.stim[1]}`;
+            containerStimulus.appendChild(elementStimulusText);
+        }
+
+        // RENDER PILIHAN JAWABAN MENYATU LANGSUNG DI BAWAH SOAL
+        const containerOptions = document.createElement("div");
+        containerOptions.className = "options-container";
+        
+        let processedOptions = [...currentQuestion.options];
+
+        processedOptions.forEach((optionValue, loopIdx) => {
+            const letterLabel = String.fromCharCode(65 + loopIdx);
+            const btnOption = document.createElement("button");
+            btnOption.className = "option-btn";
+            btnOption.innerHTML = `
+                <span class="option-prefix">${letterLabel}</span>
+                <span class="option-text">${optionValue}</span>
+            `;
+            btnOption.onclick = () => saveAnswerAndProceed(optionValue);
+            containerOptions.appendChild(btnOption);
+        });
+
+        containerStimulus.appendChild(containerOptions);
+        lastTimestamp = Date.now();
+    }
+
+    function saveAnswerAndProceed(chosenValue) {
+        const currentQuestion = randomizedQuestions[currentQuestionIndex];
+        userAnswers[currentQuestion.id] = chosenValue;
+
+        if (currentQuestionIndex < randomizedQuestions.length - 1) {
+            currentQuestionIndex++;
+            renderActiveQuestion();
+        } else {
+            updateNavigationGridStatus();
+            alert("Anda telah mencapai nomor terakhir di Seri 2. Periksa kembali lembar navigasi atau klik 'Selesai'.");
+        }
+    }
+
+    function navigateQuestion(stepValue) {
+        let targets = currentQuestionIndex + stepValue;
+        if (targets >= 0 && targets < randomizedQuestions.length) {
+            currentQuestionIndex = targets;
+            renderActiveQuestion();
+        }
+    }
+
+    function jumpToSpecificQuestion(targetIndex) {
+        currentQuestionIndex = targetIndex;
+        renderActiveQuestion();
+    }
+
+    function activateTimerCountdown() {
+        timerCountdownInterval = setInterval(() => {
+            totalDurationSeconds--;
+            if (totalDurationSeconds <= 0) {
+                clearInterval(timerCountdownInterval);
+                document.getElementById("displayTimer").textContent = "00:00";
+                executeEvaluationCalculation();
+            } else {
+                let mins = Math.floor(totalDurationSeconds / 60);
+                let secs = totalDurationSeconds % 60;
+                document.getElementById("displayTimer").textContent = 
+                    `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+            }
+        }, 1000);
+    }
+
+    function triggerSubmitConfirmation() {
+        if (confirm("Apakah Anda yakin ingin menyelesaikan Ujian Seri 2 ini?")) {
+            clearInterval(timerCountdownInterval);
+            executeEvaluationCalculation();
+        }
+    }
+
+    function executeEvaluationCalculation() {
+        let countCorrect = 0;
+        let countWrong = 0;
+        let countUnanswered = 0;
+        let totalUsedSeconds = (40 * 60) - totalDurationSeconds;
+
+        let statsByType = {
+            "Pencocokan Angka": { b: 0, total: 0 },
+            "Pencocokan Huruf": { b: 0, total: 0 },
+            "Kode Alfanumerik": { b: 0, total: 0 },
+            "Pencocokan Simbol": { b: 0, total: 0 },
+            "Matrix Checking": { b: 0, total: 0 },
+            "Data Checking": { b: 0, total: 0 },
+            "Proofreading": { b: 0, total: 0 },
+            "Visual Pattern Matching": { b: 0, total: 0 }
+        };
+
+        let statsByDiff = {
+            "Mudah": { b: 0, total: 0 },
+            "Sedang": { b: 0, total: 0 },
+            "Sedang Sulit": { b: 0, total: 0 },
+            "Sulit": { b: 0, total: 0 },
+            "Sangat Sulit": { b: 0, total: 0 }
+        };
+
+        MASTER_QUESTION_BANK.forEach(q => {
+            let ans = userAnswers[q.id];
+            if(statsByType[q.type]) statsByType[q.type].total++;
+            if(statsByDiff[q.difficulty]) statsByDiff[q.difficulty].total++;
+
+            if (ans === undefined) {
+                countUnanswered++;
+            } else if (ans === q.answer) {
+                countCorrect++;
+                if(statsByType[q.type]) statsByType[q.type].b++;
+                if(statsByDiff[q.difficulty]) statsByDiff[q.difficulty].b++;
+            } else {
+                countWrong++;
+            }
+        });
+
+        let scoreFinal = countCorrect;
+        let stringCategory = scoreFinal >= 85 ? "Sangat Tinggi" : (scoreFinal >= 70 ? "Tinggi/Cukup" : "Perlu Latihan");
+
+        document.getElementById("resTextScore").textContent = scoreFinal;
+        document.getElementById("resTextKategori").textContent = stringCategory;
+        document.getElementById("resMetricBenar").textContent = countCorrect;
+        document.getElementById("resMetricSalah").textContent = countWrong;
+        document.getElementById("resMetricKosong").textContent = countUnanswered;
+        
+        let usedMins = Math.floor(totalUsedSeconds / 60);
+        let usedSecs = totalUsedSeconds % 60;
+        document.getElementById("resMetricWaktu").textContent = `${String(usedMins).padStart(2, '0')}:${String(usedSecs).padStart(2, '0')}`;
+        
+        let sisaMins = Math.floor(totalDurationSeconds / 60);
+        let sisaSecs = totalDurationSeconds % 60;
+        document.getElementById("resMetricSisaWaktu").textContent = `${String(sisaMins).padStart(2, '0')}:${String(sisaSecs).padStart(2, '0')}`;
+
+        let averageTime = (100 - countUnanswered) > 0 ? (totalUsedSeconds / (100 - countUnanswered)).toFixed(1) : "0.0";
+        document.getElementById("resMetricRerata").textContent = averageTime + "s";
+
+        let completionPercent = 100 - countUnanswered;
+        document.getElementById("resTextPercent").textContent = completionPercent + "%";
+        document.getElementById("resProgressBar").style.width = completionPercent + "%";
+
+        document.getElementById("resNarasiKualitatif").innerHTML = `
+            <p>Peserta <b>${studentName.toUpperCase()}</b> memperoleh skor total <b>${scoreFinal}/100</b> pada Seri 2 dengan kategori profil akurasi <b>${stringCategory}</b>.</p>
+        `;
+
+        const tableBody = document.getElementById("tableReviewBody");
+        tableBody.innerHTML = "";
+        MASTER_QUESTION_BANK.forEach(q => {
+            let ans = userAnswers[q.id];
+            let statusText = ans === undefined ? "Kosong" : (ans === q.answer ? "Benar" : "Salah");
+            let badgeClass = ans === undefined ? "k" : (ans === q.answer ? "b" : "s");
+            
+            const tr = document.createElement("tr");
+            tr.innerHTML = `
+                <td class="center">${q.id}</td>
+                <td><b>${q.type}</b><br><span style="color:#64748b; font-size:9px;">[${q.difficulty}]</span></td>
+                <td class="center" style="font-family:monospace; font-weight:700;">${ans === undefined ? '-' : ans}</td>
+                <td class="center" style="font-family:monospace; font-weight:700; color:var(--success);">${q.answer}</td>
+                <td class="center"><span class="status-badge ${badgeClass}">${statusText}</span></td>
+                <td><span class="pembahasan-text">${q.exp}</span></td>
+            `;
+            tableBody.appendChild(tr);
+        });
+
+        renderAdvancedCanvasCharts(countCorrect, countWrong, countUnanswered, statsByDiff, statsByType);
+
+        document.getElementById("pageTest").style.display = "none";
+        document.getElementById("pageResult").style.display = "block";
+        window.scrollTo(0, 0);
+    }
+
+    function renderAdvancedCanvasCharts(b, s, k, statsByDiff, statsByType) {
+        const cCircle = document.getElementById("canvasCircleScore");
+        const ctxC = cCircle.getContext("2d");
+        ctxC.clearRect(0,0,130,130);
+        ctxC.beginPath(); ctxC.arc(65, 65, 52, 0, 2 * Math.PI); ctxC.lineWidth = 10; ctxC.strokeStyle = "#1e293b"; ctxC.stroke();
+        ctxC.beginPath(); ctxC.arc(65, 65, 52, 0, (b / 100) * 2 * Math.PI); ctxC.lineWidth = 10; ctxC.strokeStyle = "#d4a017"; ctxC.stroke();
+
+        const cPie = document.getElementById("canvasPieChart");
+        const ctxP = cPie.getContext("2d");
+        ctxP.clearRect(0,0,320,220);
+        let slices = [{ val: b, color: "#16a34a", label: "Benar" }, { val: s, color: "#dc2626", label: "Salah" }, { val: k, color: "#64748b", label: "Kosong" }];
+        let currentAngle = 0;
+        slices.forEach(slice => {
+            if(slice.val === 0) return;
+            let sliceAngle = (slice.val / 100) * 2 * Math.PI;
+            ctxP.beginPath(); ctxP.moveTo(90, 100); ctxP.arc(90, 100, 65, currentAngle, currentAngle + sliceAngle); ctxP.fillStyle = slice.color; ctxP.fill();
+            currentAngle += sliceAngle;
+        });
+        slices.forEach((slice, i) => {
+            ctxP.fillStyle = slice.color; ctxP.fillRect(180, 40 + (i * 24), 12, 12);
+            ctxP.fillStyle = "#1e293b"; ctxP.font = "bold 11px Arial"; ctxP.fillText(`${slice.label}: ${slice.val}`, 200, 51 + (i * 24));
+        });
+
+        const cBarType = document.getElementById("canvasBarChartType");
+        const ctxBT = cBarType.getContext("2d");
+        ctxBT.clearRect(0,0,320,220);
+        Object.keys(statsByType).forEach((key, idx) => {
+            let item = statsByType[key];
+            let yPos = 12 + (idx * 22);
+            ctxBT.fillStyle = "#475569"; ctxBT.font = "9px Arial"; ctxBT.fillText(key.substring(0,11), 5, yPos + 10);
+            ctxBT.fillStyle = "#e2e8f0"; ctxBT.fillRect(85, yPos, 140, 10);
+            ctxBT.fillStyle = "var(--blue)"; ctxBT.fillRect(85, yPos, (item.total > 0 ? (item.b / item.total) : 0) * 140, 10);
+            ctxBT.fillStyle = "var(--navy)"; ctxBT.font = "bold 9px Arial"; ctxBT.fillText(`${item.b}/${item.total}`, 235, yPos + 10);
+        });
+
+        const cBar = document.getElementById("canvasBarChart");
+        const ctxB = cBar.getContext("2d");
+        ctxB.clearRect(0,0,500,200);
+        Object.keys(statsByDiff).forEach((key, i) => {
+            let item = statsByDiff[key];
+            let startX = 55 + (i * 85);
+            let barH = item.total > 0 ? ((item.b / item.total) * 100) : 0;
+            ctxB.fillStyle = "var(--navy)"; ctxB.fillRect(startX, 150 - barH, 30, barH);
+            ctxB.fillStyle = "#1e293b"; ctxB.font = "bold 9px Arial"; ctxB.fillText(key, startX - 5, 168);
+            ctxB.fillText(`${item.b}/${item.total}`, startX, 140 - barH);
+        });
+    }
+</script>
+</body>
+</html>

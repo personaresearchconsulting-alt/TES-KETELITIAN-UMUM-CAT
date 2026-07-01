@@ -1,0 +1,145 @@
+<!DOCTYPE html>
+<html lang="id" oncontextmenu="return false" onselectstart="return false">
+<head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <title>SISTEM UJIAN INTERAKTIF - Persona Research & Consulting</title>
+    <style>
+        :root {
+            --navy-dark: #07162c;
+            --navy: #0b2340;
+            --blue: #1e40af;
+            --blue-light: #eff6ff;
+            --gold: #d4a017;
+            --gold-light: #fef9c3;
+            --gray-bg: #f8fafc;
+            --gray-border: #cbd5e1;
+            --text-main: #1e293b;
+            --danger: #dc2626;
+            --success: #16a34a;
+        }
+
+        * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        body { background: #e2e8f0; color: var(--text-main); min-height: 100vh; display: flex; justify-content: center; align-items: center; padding: 15px 10px; -webkit-user-select: none; user-select: none; }
+        
+        .container { width: 100%; max-width: 550px; background: #fff; border-top: 8px solid var(--navy); border-radius: 12px; box-shadow: 0 10px 25px rgba(0,0,0,0.15); overflow: hidden; padding-bottom: 20px; }
+        
+        header { background: var(--navy-dark); color: #fff; padding: 20px 15px; text-align: center; border-bottom: 4px solid var(--gold); }
+        .brand-sub { font-size: 11px; color: var(--gold); text-transform: uppercase; font-weight: 600; letter-spacing: 1px; margin-bottom: 4px; }
+        h1 { font-size: 18px; font-weight: 700; text-transform: uppercase; }
+
+        .page-box { padding: 25px 20px; text-align: center; }
+        
+        .input-group { margin-bottom: 15px; text-align: left; width: 100%; }
+        .input-group label { display: block; font-size: 13px; font-weight: 600; margin-bottom: 6px; color: var(--navy); }
+        input[type="password"] { width: 100%; padding: 12px; border: 2px solid var(--gray-border); border-radius: 8px; font-size: 16px; text-align: center; outline: none; letter-spacing: 3px; }
+        input[type="password"]:focus { border-color: var(--blue); }
+        
+        .btn { width: 100%; background: var(--navy); color: #fff; border: none; padding: 12px; border-radius: 8px; font-size: 15px; font-weight: 700; cursor: pointer; text-transform: uppercase; transition: background 0.2s; }
+        .btn:hover { background: var(--blue); }
+
+        .menu-list { display: none; flex-direction: column; gap: 12px; margin-top: 10px; }
+        .menu-item { display: flex; align-items: center; background: var(--gray-bg); border: 2px solid var(--navy); padding: 15px; border-radius: 8px; text-decoration: none; color: var(--navy); font-weight: 700; font-size: 15px; text-align: left; transition: all 0.2s; box-shadow: 0 4px 0 var(--gray-border); }
+        .menu-item:hover { background: var(--blue-light); border-color: var(--blue); transform: translateY(-1px); }
+        .menu-icon { background: var(--navy); color: #fff; width: 30px; height: 30px; border-radius: 6px; display: flex; align-items: center; justify-content: center; margin-right: 15px; font-size: 12px; flex-shrink: 0; }
+
+        .error-message { color: var(--danger); font-size: 13px; font-weight: 600; margin-top: 10px; display: none; }
+        .expired-message { color: var(--danger); font-size: 15px; font-weight: 700; line-height: 1.6; display: none; background: #fee2e2; padding: 15px; border-radius: 8px; border: 1px solid rgba(220,38,38,0.2); }
+        
+        footer { font-size: 11px; text-align: center; color: #64748b; margin-top: 15px; padding: 0 15px; }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <header>
+        <div class="brand-sub">Persona Research & Consulting</div>
+        <h1>Sistem Portal Ujian Online</h1>
+    </header>
+
+    <div id="sectionAuth" class="page-box">
+        <div class="input-group">
+            <label for="inputToken">Masukkan Token Akses Sistem:</label>
+            <input type="password" id="inputToken" placeholder="••••••••" autocomplete="off">
+        </div>
+        <button class="btn" onclick="verifyAccess()">Buka Menu Ujian</button>
+        <div id="errorMsg" class="error-message">Token akses yang Anda masukkan salah!</div>
+    </div>
+
+    <div id="sectionMenu" class="page-box" style="display: none;">
+        <h3 style="font-size: 14px; color: #64748b; text-transform: uppercase; margin-bottom: 15px; border-bottom: 1px dashed var(--gray-border); padding-bottom: 8px;">Pilih Paket Simulasi Ujian:</h3>
+        <div class="menu-list" id="menuContainer" style="display: flex;">
+            
+            <a href="ketelitian.html" class="menu-item">
+                <div class="menu-icon">01</div>
+                <div>TES KETELITIAN SELEKSI PROFESIONAL</div>
+            </a>
+
+            <a href="ketelitian_2.html" class="menu-item">
+                <div class="menu-icon">02</div>
+                <div>TES KETELITIAN SERI 2 (PROFESIONAL)</div>
+            </a>
+
+        </div>
+    </div>
+
+    <div id="sectionExpired" class="page-box" style="display: none;">
+        <div class="expired-message" id="expiredMsg" style="display: block;">
+            Masa berlaku akses portal ujian ini telah berakhir (Kedaluwarsa pada 1 Januari 2027).<br>
+            Silakan hubungi administrator administrator untuk memperbarui token Anda.
+        </div>
+    </div>
+
+    <footer>
+        &copy; 2026 Persona Research & Consulting. All Rights Reserved.
+    </footer>
+</div>
+
+<script>
+    // Konfigurasi Batas Waktu dan Password
+    const EXPIRATION_DATE = new Date("2027-01-01T00:00:00");
+    const SECRET_PASSWORD = "persona05";
+
+    // Cek status kedaluwarsa saat halaman dimuat
+    window.onload = function() {
+        const currentDate = new Date();
+        if (currentDate >= EXPIRATION_DATE) {
+            document.getElementById("sectionAuth").style.display = "none";
+            document.getElementById("sectionMenu").style.display = "none";
+            document.getElementById("sectionExpired").style.display = "block";
+        }
+    };
+
+    function verifyAccess() {
+        const inputToken = document.getElementById("inputToken").value;
+        const errorMsg = document.getElementById("errorMsg");
+        const currentDate = new Date();
+
+        // Keamanan ganda: cek waktu kembali
+        if (currentDate >= EXPIRATION_DATE) {
+            document.getElementById("sectionAuth").style.display = "none";
+            document.getElementById("sectionExpired").style.display = "block";
+            return;
+        }
+
+        if (inputToken === SECRET_PASSWORD) {
+            errorMsg.style.display = "none";
+            document.getElementById("sectionAuth").style.display = "none";
+            document.getElementById("sectionMenu").style.display = "block";
+        } else {
+            errorMsg.style.display = "block";
+            document.getElementById("inputToken").value = "";
+            document.getElementById("inputToken").focus();
+        }
+    }
+
+    // Mengizinkan penekanan tombol 'Enter' pada input password
+    document.getElementById("inputToken").addEventListener("keypress", function(event) {
+        if (event.key === "Enter") {
+            verifyAccess();
+        }
+    });
+</script>
+
+</body>
+</html>
